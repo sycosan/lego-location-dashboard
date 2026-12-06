@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEGO Location Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500..800&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE: a retail strategy desk — confident, numeric, honest about estimates.
+   IDEA: a franchise site-selection board: city map, live catchment shares, a scoring sheet.
+   PICTURE: a catchment map where each zone dot fills with the share a site would win.
+   COLOUR and TYPE: LEGO brick red + a cool blue + gold on warm paper; Rubik headings, Inter text.
+   LAYOUT: tabs per question; map and live result first, inputs beside, editable table below. */
+:root{color-scheme:light dark;--bg:light-dark(#FBF9F4,#141311);--card:light-dark(#FFFFFF,#1F1E1B);--ink:light-dark(#1C1B19,#F2EEE6);--soft:light-dark(#5A564E,#B9B2A5);--line:light-dark(#E6E0D3,#34322D);--red:light-dark(#C8211E,#E5534B);--blue:light-dark(#1F5FBF,#5B8DEF);--gold:light-dark(#B8860B,#D4A017);--brick:#C8211E;--yel:#F2C230}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Arial,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.soft{color:var(--soft)}.note{font-size:13px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--brick);color:#FFF8EC}
+.top .wrap{display:flex;flex-direction:column;gap:12px}
+.top h1{font-size:clamp(32px,4.4vw,52px);font-weight:800}
+.top p{margin:0;max-width:760px;color:#FFE9E3}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tabs a{font-family:Rubik,Arial,sans-serif;font-weight:600;color:#FFF8EC;text-decoration:none;padding:10px 16px;border-radius:10px;border:2px solid rgba(255,248,236,.45);min-height:44px;display:inline-flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--yel);border-color:var(--yel);color:#1C1B19}
+.tabs a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+</style>
+<header class="band top"><div class="wrap">
+<h1>Where should LEGO build next?</h1>
+<p>Deliverable 3 for the LEGO Retail 2035 strategy: the working model behind Report Part F and pitch slide 9. Pick a city, move the assumptions, edit the zone data, and watch which site wins.</p>
+<nav class="tabs" aria-label="Views">
+<a href="#mumbai" data-v="mumbai">Mumbai · Brand Home</a>
+<a href="#dubai" data-v="dubai">Dubai · Discovery Centre</a>
+<a href="#shortlist" data-v="shortlist">Site shortlist</a>
+<a href="#reilly" data-v="reilly">Reilly’s law</a>
+</nav>
+</div></header>
+
+<style>
+.view{display:none}.view.on{display:block}
+.lede{font-size:clamp(24px,3vw,36px);font-weight:700;max-width:900px;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;margin-top:20px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.fig{position:relative;min-height:460px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{border-radius:12px;padding:14px;border:2px solid var(--line)}
+.kpi .v{font-family:Rubik,Arial,sans-serif;font-size:clamp(34px,4vw,48px);font-weight:800;line-height:1}
+.kpi .n{font-weight:600;display:flex;gap:8px;align-items:center}
+.sw{width:14px;height:14px;border-radius:4px;flex:none}
+.lead-tag{font-size:13px;font-weight:600;background:var(--yel);color:#1C1B19;border-radius:6px;padding:1px 8px}
+.ctrl{display:flex;flex-direction:column;gap:6px;margin-top:16px}
+.ctrl label{font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.ctrl output{font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+input[type=number]{width:100%;font:16px Inter,Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
+input:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button{font:600 15px Inter,Arial,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin:8px 0}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;opacity:0;transition:opacity .12s;max-width:240px;z-index:2}
+</style>
+
+<main>
+<section class="band view" id="v-mumbai" aria-labelledby="h-mumbai"><div class="wrap">
+<h2 class="lede" id="h-mumbai"></h2>
+<p class="soft" style="margin:0;max-width:820px"><b>Report Part F3 · pitch slide 9.</b> Each new Brand Home competes with LEGO’s existing Mumbai store at R City Mall, Ghatkopar (2,310 sq ft). The Huff model gives the share of each zone’s LEGO shoppers the new site would attract; zones are weighted by population.</p>
+<div class="grid">
+<div class="panel"><div class="legend" id="lg-mumbai"></div><div class="fig" id="map-mumbai"><svg role="img" aria-label="Map of Mumbai catchment zones and candidate sites"></svg><div class="tip"></div></div><p class="note">Schematic layout, not to scale. Circle size = zone population; fill and % = share of that zone the selected site wins. Click a site card to switch sites.</p></div>
+<div class="panel"><div class="kpis" id="k-mumbai"></div>
+<div class="ctrl"><label for="lam-mumbai">Distance decay λ <output id="o-lam-mumbai"></output></label><input type="range" id="lam-mumbai" min="1" max="3" step="0.1"></div>
+<div class="ctrl"><label for="sz-mumbai">Brand Home size, sq ft <output id="o-sz-mumbai"></output></label><input type="range" id="sz-mumbai" min="3000" max="20000" step="500"></div>
+<p class="note" id="chk-mumbai"></p>
+</div>
+</div>
+</div></section>
+
+<section class="band view" id="v-dubai" aria-labelledby="h-dubai"><div class="wrap">
+<h2 class="lede" id="h-dubai"></h2>
+<p class="soft" style="margin:0;max-width:820px"><b>Report Part F3 · pitch slide 9.</b> The first LEGO Discovery Centre in the Middle East competes for family LEGO outings with LEGOLAND Dubai at Dubai Parks. Attractiveness is an index (LEGOLAND Dubai = 100 by default), since a theme park and an indoor centre are not comparable by floor area.</p>
+<div class="grid">
+<div class="panel"><div class="legend" id="lg-dubai"></div><div class="fig" id="map-dubai"><svg role="img" aria-label="Map of Dubai catchment zones and candidate sites"></svg><div class="tip"></div></div><p class="note">Schematic layout, not to scale. Circle size = zone population; fill and % = share of that zone the selected site wins. Click a site card to switch sites.</p></div>
+<div class="panel"><div class="kpis" id="k-dubai"></div>
+<div class="ctrl"><label for="lam-dubai">Distance decay λ <output id="o-lam-dubai"></output></label><input type="range" id="lam-dubai" min="1" max="3" step="0.1"></div>
+<div class="ctrl"><label for="sz-dubai">Discovery Centre attractiveness <output id="o-sz-dubai"></output></label><input type="range" id="sz-dubai" min="10" max="150" step="5"></div>
+<div class="ctrl"><label for="rv-dubai">LEGOLAND Dubai attractiveness <output id="o-rv-dubai"></output></label><input type="range" id="rv-dubai" min="50" max="250" step="10"></div>
+</div>
+</div>
+</div></section>
+
+<style>
+.bars{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.brow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
+.bgrp{display:flex;flex-direction:column;gap:3px}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:12px;border-radius:0 4px 4px 0;transition:width .3s}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;font-size:13px;color:var(--soft);vertical-align:bottom}
+.scroll{overflow-x:auto}
+.row-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+@media(max-width:520px){.brow{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band view" id="zones-band" style="padding-top:0"><div class="wrap grid" style="margin-top:0">
+<div class="panel"><h3 style="font-size:24px">Share won, zone by zone</h3><div class="legend" id="zl"></div><div class="bars" id="zbars"></div></div>
+<div class="panel"><h3 style="font-size:24px">Zone data</h3><p class="note">Populations (thousands) and road distances (km) are team estimates for testing; replace them with Census and Google Maps figures. Edits recalculate instantly and are kept in this browser.</p>
+<div class="scroll"><table id="ztab"></table></div>
+<div class="row-actions"><button type="button" id="reset">Reset to defaults</button><button type="button" id="copy">Copy as CSV</button><span class="note" id="copied" role="status"></span></div></div>
+</div></section>
+
+<section class="band view" id="v-shortlist" aria-labelledby="h-short"><div class="wrap">
+<h2 class="lede" id="h-short"></h2>
+<p class="soft" style="margin:0;max-width:820px"><b>Report Part F2.</b> Checklist method: each candidate is scored 1–5 per criterion and weighted. Scores are the team’s judgment; change any score or weight and the ranking updates.</p>
+<div class="grid">
+<div class="panel"><h3 style="font-size:24px">Weighted score, out of 5</h3><div class="bars" id="sbars"></div></div>
+<div class="panel"><h3 style="font-size:24px">Weights</h3><div id="wts"></div><p class="note" id="wsum"></p></div>
+</div>
+<div class="panel" style="margin-top:24px"><h3 style="font-size:24px">Scores</h3><div class="scroll"><table id="stab"></table></div></div>
+</div></section>
+
+<section class="band view" id="v-reilly" aria-labelledby="h-reilly"><div class="wrap">
+<h2 class="lede" id="h-reilly"></h2>
+<p class="soft" style="margin:0;max-width:820px"><b>Report Part F4.</b> Reilly’s law of retail gravitation finds the point between two cities where shoppers split evenly. Beyond it, the smaller city needs its own store.</p>
+<div class="grid">
+<div class="panel"><div class="fig" id="rfig" style="min-height:220px"><svg role="img" aria-label="Breaking point between two cities"></svg></div></div>
+<div class="panel">
+<div class="ctrl"><label for="ra">Larger city population, millions <output id="o-ra"></output></label><input type="range" id="ra" min="1" max="30" step="0.5"></div>
+<div class="ctrl"><label for="rb">Smaller city population, millions <output id="o-rb"></output></label><input type="range" id="rb" min="0.5" max="20" step="0.5"></div>
+<div class="ctrl"><label for="rd">Distance between them, km <output id="o-rd"></output></label><input type="range" id="rd" min="20" max="400" step="5"></div>
+<p class="note">Defaults: Mumbai about 21M and Pune about 7M (approximate metro populations), about 150 km apart. Verify with census data.</p>
+</div>
+</div>
+</div></section>
+</main>
+
+<style>footer{border-top:1px solid var(--line)}footer p{margin:0 0 6px;max-width:900px}</style>
+<footer class="band"><div class="wrap">
+<p class="note"><b>Sourced:</b> R City store size 2,310 sq ft and India store count (WebIndia/VMPL, July 2026); 29 Discovery Centres, none in the Middle East (LEGO Group, Feb 2026). <b>Team estimates:</b> zone populations, distances, coordinates, attractiveness indices and checklist scores — sample figures for the prototype, to be replaced with verified data.</p>
+<p class="note">Huff model: P = (S/d^λ) ÷ Σ(S/d^λ). Each candidate is tested on its own against the existing competitor, since only one site opens. Prepared for the LEGO Retail 2035 capstone, SP Jain School of Global Management, Dubai.</p>
+</div></footer>
+
+<script>
+{
+const DEF = {
+ mumbai:{lam:2,size:10000,
+  rivals:[{id:'rc',name:'LEGO store, R City (existing)',size:2310,lat:19.0996,lon:72.9164}],
+  cands:[{id:'bkc',name:'BKC Brand Home',col:'--red',lat:19.0645,lon:72.8665},{id:'lp',name:'Lower Parel Brand Home',col:'--blue',lat:18.9947,lon:72.8256}],
+  zones:[
+   {n:'Andheri',pop:1500,lat:19.1197,lon:72.8468,d:{rc:10,bkc:9,lp:19},rep:1},
+   {n:'Borivali',pop:1200,lat:19.2307,lon:72.8567,d:{rc:22,bkc:22,lp:32}},
+   {n:'Bandra',pop:600,lat:19.0596,lon:72.8295,d:{rc:13,bkc:4,lp:11}},
+   {n:'Powai',pop:400,lat:19.1176,lon:72.9060,d:{rc:5,bkc:11,lp:21}},
+   {n:'Chembur',pop:500,lat:19.0522,lon:72.9005,d:{rc:7,bkc:9,lp:15}},
+   {n:'Thane',pop:1900,lat:19.2183,lon:72.9781,d:{rc:15,bkc:22,lp:30},rep:1},
+   {n:'Vashi',pop:1100,lat:19.0771,lon:72.9986,d:{rc:15,bkc:18,lp:26}},
+   {n:'Colaba',pop:300,lat:18.9067,lon:72.8147,d:{rc:25,bkc:16,lp:9},rep:1}]},
+ dubai:{lam:2,size:30,rival:100,
+  rivals:[{id:'ll',name:'LEGOLAND Dubai (existing)',lat:24.9213,lon:55.0063}],
+  cands:[{id:'dm',name:'Dubai Mall',col:'--red',lat:25.1985,lon:55.2796},{id:'moe',name:'Mall of the Emirates',col:'--blue',lat:25.1181,lon:55.2006},{id:'dfc',name:'Dubai Festival City',col:'--gold',lat:25.2215,lon:55.3540}],
+  zones:[
+   {n:'Downtown',pop:250,lat:25.1972,lon:55.2744,d:{dm:2,moe:14,dfc:12,ll:45}},
+   {n:'Marina / JLT',pop:350,lat:25.0805,lon:55.1403,d:{dm:25,moe:10,dfc:33,ll:25}},
+   {n:'Deira',pop:600,lat:25.2697,lon:55.3095,d:{dm:12,moe:25,dfc:10,ll:55}},
+   {n:'Jumeirah',pop:200,lat:25.2180,lon:55.2480,d:{dm:8,moe:8,dfc:18,ll:38}},
+   {n:'Al Barsha',pop:300,lat:25.1032,lon:55.2010,d:{dm:14,moe:2,dfc:24,ll:30}},
+   {n:'Mirdif',pop:250,lat:25.2196,lon:55.4220,d:{dm:18,moe:30,dfc:10,ll:55}},
+   {n:'Sharjah',pop:1800,lat:25.3463,lon:55.4209,d:{dm:25,moe:38,dfc:18,ll:65}},
+   {n:'Jebel Ali',pop:300,lat:24.9857,lon:55.0927,d:{dm:40,moe:25,dfc:45,ll:8}}]}
+};
+const SHORT = {crit:[['Market size and affluence',25],['Target-segment density',20],['Competitive whitespace',20],['Ease of execution',15],['Showcase and tourism value',20]],
+ sites:[['Dubai Discovery Centre',[4,4,5,4,5]],['Mumbai BKC Brand Home',[5,5,4,3,4]],['Riyadh Discovery Centre',[4,3,5,4,3]],['Hyderabad Certified Store',[4,4,2,4,3]],['Pune Certified Store',[3,3,2,4,3]]]};
+const REI = {a:21,b:7,d:150};
+const clone = o => JSON.parse(JSON.stringify(o));
+const load = (k,f) => {try{const v=localStorage.getItem('lego35-'+k);return v?JSON.parse(v):clone(f)}catch(e){return clone(f)}};
+const save = (k,v) => {try{localStorage.setItem('lego35-'+k,JSON.stringify(v))}catch(e){}};
+const S = {mumbai:load('mumbai',DEF.mumbai), dubai:load('dubai',DEF.dubai), short:load('short',SHORT), rei:load('rei',REI)};
+const sel = {mumbai:'bkc', dubai:'dfc'};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || '#C8211E';
+const pct = x => (100*x).toFixed(1)+'%';
+const num = v => {const n=parseFloat(v);return isFinite(n)&&n>0?n:0.1};
+let view = 'mumbai';
+
+function model(city){
+ const c=S[city], out={};
+ c.cands.forEach(k=>{
+  let w=0,cap=0,rep=[];
+  const zs=c.zones.map(z=>{
+   const a=c.size/Math.pow(num(z.d[k.id]),c.lam);
+   const r=c.rivals.reduce((s,rv)=>s+(city==='dubai'?c.rival:rv.size)/Math.pow(num(z.d[rv.id]),c.lam),0);
+   const p=a/(a+r); w+=+z.pop||0; cap+=(+z.pop||0)*p; if(z.rep) rep.push(p); return p;});
+  out[k.id]={zs,share:w?cap/w:0,cap,avg:rep.length?rep.reduce((a,b)=>a+b,0)/rep.length:null};
+ });
+ return out;
+}
+function render(city){
+ const c=S[city], m=model(city), met=k=>city==='mumbai'?m[k.id].avg:m[k.id].share, best=c.cands.reduce((b,k)=>met(k)>met(b)?k:b,c.cands[0]);
+ const sorted=[...c.cands].sort((a,b)=>met(b)-met(a));
+ const second=sorted[1];
+ $('h-'+city).textContent = city==='mumbai' ? `${best.name} captures ${pct(met(best))} of LEGO shoppers on average, vs ${pct(met(second))} for ${second.name}` : `${best.name} leads with ${pct(met(best))} of Dubai’s weighted catchment, just ahead of ${second.name} at ${pct(met(second))}`;
+ $('o-lam-'+city).textContent=c.lam.toFixed(1); $('lam-'+city).value=c.lam;
+ $('o-sz-'+city).textContent=c.size.toLocaleString(); $('sz-'+city).value=c.size;
+ if(city==='dubai'){$('o-rv-dubai').textContent=c.rival;$('rv-dubai').value=c.rival;}
+ $('k-'+city).innerHTML=c.cands.map(k=>`<button type="button" class="kpi" data-c="${k.id}" style="text-align:left;border-color:${sel[city]===k.id?cv(k.col):''};cursor:pointer;font-weight:400" aria-pressed="${sel[city]===k.id}">
+  <div class="n"><span class="sw" style="background:${cv(k.col)}"></span>${esc(k.name)}</div>
+  <div class="v">${pct(met(k))}</div>
+  <div class="note">${city==='mumbai'?`Avg. of Andheri, Thane, Colaba · all 8 zones, population-weighted: ${pct(m[k.id].share)}`:`Population-weighted, 8 zones · ≈${(m[k.id].cap/1000).toFixed(2)}M residents`} ${k.id===best.id?'<span class="lead-tag">Leads</span>':''}</div></button>`).join('');
+ $('k-'+city).querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{sel[city]=b.dataset.c;render(city)});
+ if(city==='mumbai'){$('chk-mumbai').textContent=`At λ = 2 and 10,000 sq ft this matches Report Part F3 and pitch slide 9 (80.8% vs 67.9%). The population-weighted figure across all 8 zones is a robustness check: BKC still leads.`;}
+ $('lg-'+city).innerHTML=`<span><span class="sw" style="background:${cv(c.cands.find(k=>k.id===sel[city]).col)}"></span>Selected site</span><span><span class="sw" style="background:var(--ink);border-radius:2px"></span>Existing ${city==='mumbai'?'LEGO store':'LEGOLAND Dubai'}</span><span><span class="sw" style="border:2px solid var(--soft);border-radius:50%"></span>Zone (fill = share won)</span>`;
+ drawMap(city,m);
+ if(view===city) zonesPanel(city,m);
+}
+const LAY={
+ mumbai:{z:{'Borivali':[.20,.10,'r'],'Thane':[.74,.10,'r'],'Andheri':[.14,.38,'r'],'Powai':[.50,.30,'r'],'Vashi':[.88,.50,'b'],'Bandra':[.08,.64,'b'],'Chembur':[.62,.70,'r'],'Colaba':[.12,.92,'r']},
+  s:{rc:[.66,.45,'l','R City store'],bkc:[.40,.58,'b','BKC'],lp:[.34,.86,'r','Lower Parel']}},
+ dubai:{z:{'Sharjah':[.86,.08,'b'],'Deira':[.56,.16,'l'],'Jumeirah':[.30,.28,'l'],'Downtown':[.46,.34,'r'],'Mirdif':[.90,.44,'b'],'Al Barsha':[.20,.50,'r'],'Marina / JLT':[.12,.84,'r'],'Jebel Ali':[.08,.97,'r']},
+  s:{dfc:[.72,.40,'b','Festival City'],dm:[.48,.61,'r','Dubai Mall'],moe:[.40,.75,'r','Mall of the Emirates','MoE'],ll:[.46,.95,'r','LEGOLAND Dubai']}}};
+function drawMap(city,m){
+ const c=S[city], box=$('map-'+city), s=box.querySelector('svg'), tip=box.querySelector('.tip');
+ const W=s.clientWidth,H=s.clientHeight; if(!W) return;
+ const lay=LAY[city], pad=Math.min(48,W*.07), P=([fx,fy])=>[pad+fx*(W-2*pad), pad+fy*(H-2*pad)];
+ const cand=c.cands.find(q=>q.id===sel[city]), col=cv(cand.col), zs=m[cand.id].zs;
+ const maxp=Math.max(...c.zones.map(z=>+z.pop||0)), small=W<520, fs=small?12:14, rmax=small?18:24;
+ const lbl=(x,y,r,side,a,b,w)=>{const t=(tx,ty,anc,txt,wt,fill)=>`<text x="${tx}" y="${ty}" text-anchor="${anc}" font-size="${fs}" font-weight="${wt}" fill="${fill}" paint-order="stroke" stroke="var(--card)" stroke-width="4">${esc(txt)}</text>`;
+  if(side==='b') return t(x,y+r+fs+4,'middle',a,w,'var(--ink)')+(b?t(x,y+r+2*fs+6,'middle',b,400,'var(--soft)'):'');
+  const anc=side==='l'?'end':'start', tx=side==='l'?x-r-8:x+r+8;
+  return t(tx,y-2,anc,a,w,'var(--ink)')+(b?t(tx,y+fs+1,anc,b,400,'var(--soft)'):'');};
+ let h='';
+ c.zones.forEach((z,i)=>{const L=lay.z[z.n]||[.5,.5,'r'],[x,y]=P(L),r=8+(rmax-8)*Math.sqrt((+z.pop||0)/maxp);
+  h+=`<g data-i="${i}" tabindex="0"><circle cx="${x}" cy="${y}" r="${r+6}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="${(0.12+0.88*zs[i]).toFixed(2)}" stroke="${col}" stroke-width="1.5"/>${lbl(x,y,r,L[2],z.n,pct(zs[i]),600)}</g>`;});
+ c.rivals.forEach(rv=>{const L=lay.s[rv.id],[x,y]=P(L);h+=`<rect x="${x-9}" y="${y-9}" width="18" height="18" rx="3" fill="var(--ink)"/>${lbl(x,y,10,L[2],L[3],'Existing',700)}`;});
+ c.cands.forEach(q=>{const L=lay.s[q.id],[x,y]=P(L),on=q.id===sel[city],z=on?11:8;
+  h+=`<rect x="${x-z}" y="${y-z}" width="${2*z}" height="${2*z}" rx="4" fill="${cv(q.col)}" fill-opacity="${on?1:.35}" stroke="var(--card)" stroke-width="2"/>${lbl(x,y,z+2,L[2],small&&L[4]?L[4]:L[3],small?'':(on?'Selected site':'Candidate'),on?700:400)}`;});
+ s.innerHTML=h;
+ s.querySelectorAll('g[data-i]').forEach(g=>{const z=c.zones[g.dataset.i];
+  g.onmouseenter=g.onfocus=()=>{tip.textContent=`${z.n}: ${pct(zs[g.dataset.i])} to ${cand.name} · pop. ≈${(+z.pop).toLocaleString()}k`;tip.style.opacity=1;};
+  g.onmousemove=e=>{const b=box.getBoundingClientRect();let l=e.clientX-b.left+12;if(l>W-250)l=e.clientX-b.left-250;tip.style.left=Math.max(4,l)+'px';tip.style.top=(e.clientY-b.top+12)+'px';};
+  g.onmouseleave=g.onblur=()=>tip.style.opacity=0;});
+}
+function zonesPanel(city,m){
+ const c=S[city];
+ $('zl').innerHTML=c.cands.map(k=>`<span><span class="sw" style="background:${cv(k.col)}"></span>${esc(k.name)}</span>`).join('');
+ $('zbars').innerHTML=c.zones.map((z,i)=>`<div class="brow"><div style="font-weight:600">${esc(z.n)}</div><div class="bgrp">${c.cands.map(k=>`<div class="bar" title="${esc(k.name)}"><i style="width:calc(${(100*m[k.id].zs[i]).toFixed(1)}% - 60px);background:${cv(k.col)}"></i>${pct(m[k.id].zs[i])}</div>`).join('')}</div></div>`).join('');
+}
+function zoneTable(city){
+ const c=S[city], fac=[...c.rivals,...c.cands];
+ $('ztab').innerHTML=`<tr><th>Zone</th><th>Pop. (k)</th>${fac.map(f=>`<th>km to ${esc(f.name.replace(' (existing)','').replace(' Brand Home',''))}</th>`).join('')}</tr>`+
+  c.zones.map((z,i)=>`<tr><td>${esc(z.n)}</td><td><input type="number" min="0" data-i="${i}" data-k="pop" value="${z.pop}" aria-label="${esc(z.n)} population"></td>${fac.map(f=>`<td><input type="number" min="0.5" step="0.5" data-i="${i}" data-k="${f.id}" value="${z.d[f.id]}" aria-label="${esc(z.n)} km to ${esc(f.name)}"></td>`).join('')}</tr>`).join('');
+ $('ztab').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{const z=c.zones[inp.dataset.i];if(inp.dataset.k==='pop')z.pop=+inp.value;else z.d[inp.dataset.k]=+inp.value;save(city,c);render(city);});
+}
+['mumbai','dubai'].forEach(city=>{
+ $('lam-'+city).oninput=e=>{S[city].lam=+e.target.value;save(city,S[city]);render(city)};
+ $('sz-'+city).oninput=e=>{S[city].size=+e.target.value;save(city,S[city]);render(city)};
+});
+$('rv-dubai').oninput=e=>{S.dubai.rival=+e.target.value;save('dubai',S.dubai);render('dubai')};
+$('reset').onclick=()=>{S[view]=clone(DEF[view]);save(view,S[view]);zoneTable(view);render(view);};
+$('copy').onclick=()=>{const c=S[view],fac=[...c.rivals,...c.cands];const csv=['zone,pop_k,'+fac.map(f=>'km_'+f.id).join(','),...c.zones.map(z=>[`"${z.n}"`,z.pop,...fac.map(f=>z.d[f.id])].join(','))].join('\n');
+ navigator.clipboard.writeText(csv).then(()=>$('copied').textContent='Copied.',()=>$('copied').textContent='Copy blocked by the browser.');};
+
+function short(){
+ const sh=S.short, tw=sh.crit.reduce((s,c)=>s+c[1],0)||1;
+ const sc=sh.sites.map(([n,v])=>[n,v.reduce((s,x,i)=>s+x*sh.crit[i][1],0)/tw]).sort((a,b)=>b[1]-a[1]);
+ $('h-short').textContent=`${sc[0][0]} and ${sc[1][0]} lead the shortlist at ${sc[0][1].toFixed(2)} and ${sc[1][1].toFixed(2)} out of 5`;
+ $('sbars').innerHTML=sc.map(([n,v],i)=>`<div class="brow"><div style="font-weight:600">${esc(n)}</div><div class="bar"><i style="width:calc(${(v/5*100).toFixed(1)}% - 50px);background:${i<2?'var(--red)':'var(--soft)'}"></i><b>${v.toFixed(2)}</b></div></div>`).join('');
+ $('wsum').textContent=`Weights total ${tw}%; scores are normalised by the total.`;
+}
+function shortInputs(){
+ const sh=S.short;
+ $('wts').innerHTML=sh.crit.map(([n,w],i)=>`<div class="ctrl" style="margin-top:8px"><label for="w${i}">${esc(n)} <output id="ow${i}">${w}%</output></label><input type="range" id="w${i}" min="0" max="50" step="5" value="${w}"></div>`).join('');
+ sh.crit.forEach((c,i)=>$('w'+i).oninput=e=>{c[1]=+e.target.value;$('ow'+i).textContent=c[1]+'%';save('short',sh);short();});
+ $('stab').innerHTML=`<tr><th>Candidate</th>${sh.crit.map(c=>`<th>${esc(c[0])}</th>`).join('')}</tr>`+sh.sites.map(([n,v],r)=>`<tr><td>${esc(n)}</td>${v.map((x,i)=>`<td><input type="number" min="1" max="5" step="1" value="${x}" data-r="${r}" data-i="${i}" aria-label="${esc(n)}, ${esc(sh.crit[i][0])}"></td>`).join('')}</tr>`).join('');
+ $('stab').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{sh.sites[inp.dataset.r][1][inp.dataset.i]=Math.max(1,Math.min(5,+inp.value||1));save('short',sh);short();});
+}
+function reilly(){
+ const r=S.rei; ['a','b','d'].forEach(k=>{$('r'+k).value=r[k];$('o-r'+k).textContent=r[k]});
+ const big=Math.max(r.a,r.b), sm=Math.min(r.a,r.b), db=r.d/(1+Math.sqrt(big/sm));
+ $('h-reilly').textContent=`Shoppers within ${Math.round(db)} km of the smaller city stay local, so it needs its own store`;
+ const s=$('rfig').querySelector('svg'),W=s.clientWidth,H=s.clientHeight; if(!W) return;
+ const L=40,R=W-40,y=H/2,bx=R-(db/r.d)*(R-L), ra=10+20*Math.sqrt(big/30), rb=10+20*Math.sqrt(sm/30);
+ s.innerHTML=`<rect x="${L}" y="${y-4}" width="${bx-L}" height="8" rx="4" fill="var(--red)"/><rect x="${bx}" y="${y-4}" width="${R-bx}" height="8" rx="4" fill="var(--blue)"/>
+ <circle cx="${L}" cy="${y}" r="${ra}" fill="var(--red)"/><circle cx="${R}" cy="${y}" r="${rb}" fill="var(--blue)"/>
+ <line x1="${bx}" y1="${y-40}" x2="${bx}" y2="${y+40}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4"/>
+ <text x="${bx}" y="${y-50}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Breaking point</text>
+ <text x="${bx}" y="${y+62}" text-anchor="middle" font-size="13" fill="var(--soft)">${db.toFixed(1)} km from smaller city</text>
+ <text x="${L}" y="${y-ra-10}" text-anchor="start" font-size="13" fill="var(--ink)">Larger · ${big}M</text>
+ <text x="${R}" y="${y-rb-10}" text-anchor="end" font-size="13" fill="var(--ink)">Smaller · ${sm}M</text>`;
+}
+['a','b','d'].forEach(k=>$('r'+k).oninput=e=>{S.rei[k]=+e.target.value;save('rei',S.rei);reilly();});
+
+function show(){
+ const h=(location.hash||'#mumbai').slice(1); view=['mumbai','dubai','shortlist','reilly'].includes(h)?h:'mumbai';
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+ const city=view==='mumbai'||view==='dubai';
+ $('v-'+view).classList.add('on'); if(city) $('zones-band').classList.add('on');
+ document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===view?'page':'false'));
+ if(city){zoneTable(view);render(view);} else if(view==='shortlist'){shortInputs();short();} else reilly();
+}
+window.addEventListener('hashchange',show);
+const ro=new ResizeObserver(()=>{if(view==='mumbai'||view==='dubai')render(view);else if(view==='reilly')reilly();});
+document.querySelectorAll('.fig').forEach(f=>ro.observe(f));
+show();
+}
+</script>
+</body>
+</html>
